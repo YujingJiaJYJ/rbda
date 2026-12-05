@@ -3,26 +3,26 @@
 # Edit BASE if your course uses a different HDFS folder.
 set -o pipefail
 
-# Everything for this project lives in its own folders, separate from earlier lab work:
-#   cluster disk:  ~/rbda_project/yelp_mr (code)   ~/rbda_project/yelp_download (the Yelp archive)
-#   HDFS:          /user/<you>/rbda_project/yelp/raw (input)   /user/<you>/rbda_project/yelp/out (job outputs)
-export BASE=${BASE:-/user/$USER/rbda_project/yelp}
-export DOWNLOAD=${DOWNLOAD:-$HOME/rbda_project/yelp_download}
-export RAW_REVIEW=$BASE/raw/review/yelp_academic_dataset_review.json
-export RAW_BUSINESS=$BASE/raw/business/yelp_academic_dataset_business.json
-export RAW_TIP=$BASE/raw/tip/yelp_academic_dataset_tip.json
-export RAW_CHECKIN=$BASE/raw/checkin/yelp_academic_dataset_checkin.json
-export OUT=$BASE/out
+# KuaiRand version of the team's shared settings file. Only this block differs from the Yelp / MovieLens copies;
+# everything below it (job runner, Hadoop Streaming, Trino helpers) is the team's shared code, unchanged.
+#   CLEAN_LIKES  output of the data-ingestion step (Job 2 of the KuaiRand ingestion code): one like per line,
+#                "user_id,video_id,unix_seconds", comma-separated, no header (/user/<you>/kuairand/clean/likes)
+#   BASE         HDFS folder of this experiment: $BASE/clean (tab-separated copy of the likes, written by
+#                scripts/04_prepare_input.sh; the shared scripts read $OUT/clean by default) and $BASE/rec (every
+#                output of steps 3-6)
+export CLEAN_LIKES=${CLEAN_LIKES:-/user/$USER/kuairand/clean/likes}
+export BASE=${BASE:-/user/$USER/rbda_project/kuairand}
+export OUT=$BASE
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROJECT="$(cd "$HERE/.." && pwd)"
-export JAR="$PROJECT/yelp-mr.jar"                 # built by scripts/00_build.sh
+export JAR="$PROJECT/rec-mr.jar"                 # built by scripts/00_build.sh
 export LOGS="$PROJECT/logs"
 export RESULTS="$PROJECT/results"
 mkdir -p "$LOGS" "$RESULTS"
 
 need_jar() {
-  [ -f "$JAR" ] || { echo "yelp-mr.jar not found: run  bash scripts/00_build.sh  first"; return 1; }
+  [ -f "$JAR" ] || { echo "rec-mr.jar not found: run  bash scripts/00_build.sh  first"; return 1; }
 }
 
 # Run one MapReduce job and save its log (with counters) as logs/<name>.log:
