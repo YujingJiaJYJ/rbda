@@ -10,8 +10,6 @@
 # The same script runs on any dataset cleaned into the team's common format. For another dataset, for example:
 #   DATASET=movielens INPUT=/user/$USER/movielens/clean REC=/user/$USER/movielens/rec bash scripts/05_recommend.sh
 #   DATASET=kuairand  INPUT=... REC=... RECENT_DAYS=7 TIME_UNIT=ms bash scripts/05_recommend.sh
-# MovieLens only: MOVIES=<movies.csv on this machine> [GENRE_SEED=42] groups the movies by one random genre each
-# (python/movielens_genres.py) for pop_group / itemcf_group; scripts/06_collect_rec.sh then adds titles and genres.
 # Trino settings come from ~/.rbda_trino (written by scripts/trino_check.sh) or TRINO_SERVER / TRINO_SCHEMA.
 source "$(dirname "$0")/00_config.sh"
 set -eu
@@ -47,9 +45,7 @@ if [ -z "$CHECKINS" ] && [ "$DATASET" = "yelp" ] && hdfs dfs -test -e "$OUT/chec
 echo "== tips: ${TIPS:-off}   check-ins: ${CHECKINS:-off}"
 
 # Settings stamp: if the settings or the code changed since the last run, everything is redone
-# (python/movielens_genres.py is MovieLens-only and left out of the stamp, so the stamp equals the original one)
-PYSRC=(); for f in "$PROJECT"/python/*.py; do [ "$(basename "$f")" = movielens_genres.py ] || PYSRC+=("$f"); done
-CODE_MD5=$(cat "$PROJECT"/java/src/rec/*.java "${PYSRC[@]}" "$PROJECT"/trino/*.sql | md5sum | cut -c1-32)
+CODE_MD5=$(cat "$PROJECT"/java/src/rec/*.java "$PROJECT"/python/*.py "$PROJECT"/trino/*.sql | md5sum | cut -c1-32)
 SETTINGS="$(echo $COMMON) input=$INPUT tips=$TIPS checkins=$CHECKINS groups=${ITEM_GROUPS:-auto} code=$CODE_MD5"
 OLD=$(hdfs dfs -cat "$REC/settings.txt" 2>/dev/null || true)
 if [ -n "$OLD" ] && [ "$OLD" != "$SETTINGS" ] && [ "${REPLACE:-0}" != "1" ]; then
@@ -81,16 +77,6 @@ job "${DATASET}_r4_similarity" "$REC/similarity" rec.SimilarityJob $COMMON $BIG 
 # city (city|state), taken from the cleaned business table. Another dataset can pass its own HDFS folder of
 # "item \t group" lines with ITEM_GROUPS=<folder>; ITEM_GROUPS=none switches the method off.
 ITEM_GROUPS=${ITEM_GROUPS:-}
-MOVIES=${MOVIES:-}; GENRE_SEED=${GENRE_SEED:-42}
-if [ -z "$ITEM_GROUPS" ] && [ "$DATASET" = "movielens" ] && [ -n "$MOVIES" ]; then   # MovieLens: one random genre per movie
-  [ -f "$MOVIES" ] || { echo "ERROR: MOVIES=$MOVIES not found (local movies.csv)"; exit 1; }
-  MOVIES=$(cd "$(dirname "$MOVIES")" && pwd)/$(basename "$MOVIES")
-  hdfs dfs -rm -r -f -skipTrash "$REC/groups" > /dev/null 2>&1 || true
-  hdfs dfs -mkdir -p "$REC/groups"
-  $PYTHON "$PROJECT/python/movielens_genres.py" groups "$MOVIES" --random --seed "$GENRE_SEED" | hdfs dfs -put -f - "$REC/groups/part-00000"
-  printf 'movies=%s\ngenre_seed=%s\n' "$MOVIES" "$GENRE_SEED" | hdfs dfs -put -f - "$REC/movielens_meta.txt"
-  ITEM_GROUPS=$REC/groups
-fi
 if [ -z "$ITEM_GROUPS" ] && [ "$DATASET" = "yelp" ] && hdfs dfs -test -e "$OUT/business_clean/_SUCCESS"; then
   if [ "${REPLACE:-0}" = "1" ] || ! hdfs dfs -test -e "$REC/groups/part-00000"; then
     hdfs dfs -rm -r -f -skipTrash "$REC/groups" > /dev/null 2>&1 || true
@@ -167,14 +153,6 @@ if [ -n "$ITEM_GROUPS" ]; then                                        # the grou
   hdfs dfs -cat "$GSRC" | hdfs dfs -put -f - "$REC/groups_side.txt"
   SIDE="$SIDE,$(hdfs_uri "$REC/groups_side.txt")#groups.txt"
 fi
-if [ "$DATASET" = "movielens" ]; then   # MovieLens: groups are used by R6b only, so new groups rerun R6b alone
-  R6_STAMP="groups=none"; [ -n "$ITEM_GROUPS" ] && R6_STAMP="groups=$(hdfs dfs -cat "$REC/groups_side.txt" | md5sum | cut -c1-32)"
-  OLD6=$(hdfs dfs -cat "$REC/settings_r6.txt" 2>/dev/null || true)
-  if [ -n "$OLD6" ] && [ "$OLD6" != "$R6_STAMP" ]; then
-    echo "== movie groups changed since the last run: rerunning R6b"
-    hdfs dfs -rm -r -f -skipTrash "$REC/metrics" > /dev/null 2>&1 || true
-  fi
-fi
 sjob "${DATASET}_r6b_recommend" "$REC/metrics" \
   -D mapreduce.job.name="rec-R6b-recommend-evaluate" -D mapreduce.job.reduces="$REDUCERS" \
   -D stream.non.zero.exit.is.failure=true $FAST \
@@ -182,8 +160,6 @@ sjob "${DATASET}_r6b_recommend" "$REC/metrics" \
   -cmdenv REC_K=20 -cmdenv REC_HS="$HS" -cmdenv REC_POP_LIST=2000 -cmdenv REC_TIPS="$([ -n "$TIPS" ] && echo 1 || echo 0)" \
   -input "$REC/selected" -input "$REC/joined" \
   -mapper "$PYTHON recommend_map.py" -reducer "$PYTHON recommend_reduce.py"
-
-if [ "$DATASET" = "movielens" ]; then echo "$R6_STAMP" | hdfs dfs -put -f - "$REC/settings_r6.txt"; fi
 
 echo
 echo "== per-user results: $(hdfs dfs -cat "$REC/metrics/part-*" | grep -c '^M') lines in $REC/metrics"

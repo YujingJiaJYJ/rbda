@@ -16,13 +16,13 @@ export OUT=$BASE/out
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROJECT="$(cd "$HERE/.." && pwd)"
-export JAR="$PROJECT/rec-mr.jar"                 # built by scripts/00_build.sh
+export JAR="$PROJECT/yelp-mr.jar"                 # built by scripts/00_build.sh
 export LOGS="$PROJECT/logs"
 export RESULTS="$PROJECT/results"
 mkdir -p "$LOGS" "$RESULTS"
 
 need_jar() {
-  [ -f "$JAR" ] || { echo "rec-mr.jar not found: run  bash scripts/00_build.sh  first"; return 1; }
+  [ -f "$JAR" ] || { echo "yelp-mr.jar not found: run  bash scripts/00_build.sh  first"; return 1; }
 }
 
 # Run one MapReduce job and save its log (with counters) as logs/<name>.log:
