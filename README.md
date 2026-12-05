@@ -59,7 +59,7 @@ DATASET=movielens REC=/user/$USER/movielens/rec bash scripts/06_collect_rec.sh
 
 **Amazon** (or any other dataset in the format above):
 ```bash
-DATASET=amazon INPUT=/user/$USER/<cleaned folder> REC=/user/$USER/amazon/rec bash scripts/05_recommend.sh
+DATASET=amazon INPUT=/user/$USER/cleaned_amazon REC=/user/$USER/amazon/rec bash scripts/05_recommend.sh
 DATASET=amazon REC=/user/$USER/amazon/rec bash scripts/06_collect_rec.sh
 ```
 
