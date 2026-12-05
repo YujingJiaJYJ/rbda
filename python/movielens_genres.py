@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """MovieLens metadata helper for the team code (does not change the team code).
+MovieLens 32M only. Author: Yujing Jia (owner of the MovieLens dataset). Called by scripts/05_recommend.sh and
+scripts/06_collect_rec.sh when DATASET=movielens.
 
 1) groups : movies.csv -> "movieId <TAB> group" lines for ITEM_GROUPS (methods pop_group, itemcf_group)
      python3 movielens_genres.py groups movies.csv > movie_groups.tsv            # group = full genre combination
