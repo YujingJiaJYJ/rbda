@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MovieLens 32M only. Author: Yujing Jia (owner of the MovieLens dataset).
 # Last step of the MovieLens data cleaning, before the team's shared experiment (steps 3-7):
-#   bash scripts/00_build.sh                    (once: rec-mr.jar also holds movielens.ToEpoch)
+#   bash scripts/00_build.sh                    (once: rec-mr.jar also holds ToEpoch)
 #   bash scripts/04_prepare_movielens.sh
 #
 # The MovieLens cleaning job wrote the ratings with the time as a UTC date and a header line. The shared code reads
@@ -23,7 +23,7 @@ CLEANED=${CLEANED:-/user/$USER/movielens/cleaned}
 EPOCH=${EPOCH:-/user/$USER/movielens/cleanEpoch}
 hdfs dfs -test -d "$CLEANED" || { echo "ERROR: no cleaned ratings in $CLEANED (set CLEANED=...)"; exit 1; }
 
-job movielens_r0_to_epoch "$EPOCH" movielens.ToEpoch \
+job movielens_r0_to_epoch "$EPOCH" ToEpoch \
   -D mapreduce.job.name="movielens-to-epoch" \
   -D user.col="${USER_COL:-0}" -D item.col="${ITEM_COL:-1}" -D time.col="${TIME_COL:-2}" \
   "$CLEANED"

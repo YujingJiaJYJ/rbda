@@ -1,5 +1,3 @@
-package movielens;
-
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,7 +21,7 @@ import org.apache.hadoop.util.ToolRunner;
 /**
  * MovieLens 32M only. Author: Yujing Jia (owner of the MovieLens dataset).
  * Last step of the MovieLens data cleaning: the cleaned ratings keep the time as a UTC date, the team code needs
- * integer epoch seconds. Run by scripts/04_prepare_movielens.sh; compiled into rec-mr.jar as movielens.ToEpoch.
+ * integer epoch seconds. Run by scripts/04_prepare_movielens.sh; compiled into rec-mr.jar as ToEpoch.
  *
  * Map-only job: cleaned MovieLens lines with a UTC date/time -> user \t item \t epoch seconds.
  * Columns (0-based) are set with -D user.col=0 -D item.col=1 -D time.col=2; extra columns are dropped.
@@ -31,7 +29,7 @@ import org.apache.hadoop.util.ToolRunner;
  * Time formats read as UTC: 2015-03-04 12:34:56, 2015-03-04T12:34:56Z, 2015-03-04 12:34, 2015-03-04,
  * 2015/03/04 ..., or an integer epoch (kept as is).
  *
- * Usage: hadoop jar rec-mr.jar movielens.ToEpoch -D time.col=2 <input folder> <output folder>
+ * Usage: hadoop jar rec-mr.jar ToEpoch -D time.col=2 <input folder> <output folder>
  *    or: bash scripts/04_prepare_movielens.sh
  */
 public class ToEpoch extends Configured implements Tool {
@@ -88,7 +86,7 @@ public class ToEpoch extends Configured implements Tool {
     @Override
     public int run(String[] args) throws Exception {
         if (args.length != 2) {
-            System.err.println("Usage: hadoop jar rec-mr.jar movielens.ToEpoch [-D time.col=2] <input> <output>");
+            System.err.println("Usage: hadoop jar rec-mr.jar ToEpoch [-D time.col=2] <input> <output>");
             return 2;
         }
         Job job = Job.getInstance(getConf(), "movielens-to-epoch");
