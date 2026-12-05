@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 2 - Compile the Java MapReduce code into yelp-mr.jar, against the cluster's own Hadoop libraries.
+# Step 2 - Compile the Java MapReduce code into rec-mr.jar, against the cluster's own Hadoop libraries.
 #   bash scripts/00_build.sh
 source "$(dirname "$0")/00_config.sh"
 set -eu
