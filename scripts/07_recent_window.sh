@@ -10,6 +10,7 @@
 # The windows were chosen after the main run, so this is an exploratory check, not part of the planned comparison.
 
 # Load the shared settings (BASE, PROJECT, RESULTS, PYTHON is optional).
+export DATASET=${DATASET:-kuairand}     # KuaiRand folders in 00_config.sh
 source "$(dirname "$0")/00_config.sh"
 set -eu
 HERE="$(dirname "$0")"

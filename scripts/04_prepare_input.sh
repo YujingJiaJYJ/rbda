@@ -9,6 +9,7 @@
 # jobs. No record is changed or dropped; the timestamps stay in seconds (TIME_UNIT=s in scripts/run_kuairand.sh).
 
 # Load the shared settings: CLEAN_LIKES (input), BASE and OUT (output under $OUT/clean), LOGS, streaming_jar.
+export DATASET=${DATASET:-kuairand}     # KuaiRand folders in 00_config.sh
 source "$(dirname "$0")/00_config.sh"
 set -eu
 

@@ -9,6 +9,7 @@
 # It also writes results/item_freshness.csv from the prepared likes (python/item_freshness.py), and
 # results/item_freshness_27k.csv once scripts/10_kuairand_27k.sh has run.
 
+export DATASET=${DATASET:-kuairand}     # KuaiRand folders in 00_config.sh
 source "$(dirname "$0")/00_config.sh"
 set -eu
 PYTHON=${PYTHON:-python3}
