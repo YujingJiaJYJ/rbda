@@ -9,7 +9,7 @@ recommender and the evaluation. The other members' additions are kept in separat
 |---|---|---|
 | Yunzhu Huang | Yelp | the whole pipeline (steps 3-7), city groups, business names in `top_items.csv` |
 | Yujing Jia | MovieLens 32M | genre groups (one random genre per movie, seed 42), titles and genre in `top_items.csv`, neutral jar name |
-| Jinmyeong | Amazon | runs the shared code unchanged |
+| Jinmyeong | Amazon | runs the shared code and get the result from her dataset |
 | Chuwen | KuaiRand | input preparation, one-command run, recent-window and other-signal studies, KuaiRand-27K, significance tests |
 
 ## Layout
@@ -69,12 +69,3 @@ The six CSV files are written to `results/rec_<DATASET>/`: `metrics`, `improveme
 `dataset_stats` and `top_items`. They have the same columns for every dataset, so they can be stacked in Tableau.
 If step 5 stops with a Trino permission error, run `bash scripts/trino_check.sh`; it prints the `hdfs dfs -chmod` line you need.
 
-## Rules for changes
-
-- Do not edit `java/`, `trino/` or the seven core files in `python/` (`evaluate`, `join_map`, `join_reduce`,
-  `reclib`, `recommend_map`, `recommend_reduce`, `render_sql`). They form the code stamp in `05_recommend.sh`.
-  Changing them makes every finished step rerun and makes the results of different datasets incomparable.
-- Put dataset-specific logic in a new helper file and in an `if [ "$DATASET" = "..." ]` branch of the scripts.
-  New files in `python/` do not change the stamp.
-- A finished job (with `_SUCCESS` in HDFS) is skipped, so rerunning a script only runs what is missing.
-  `REPLACE=1` redoes everything.
