@@ -17,6 +17,7 @@
 # significance.csv), results/item_freshness_27k.csv.
 # Steps that already finished are skipped (REPLACE=1 redoes them).
 
+export DATASET=${DATASET:-kuairand}     # KuaiRand folders in 00_config.sh
 source "$(dirname "$0")/00_config.sh"
 set -eu
 HERE="$(dirname "$0")"

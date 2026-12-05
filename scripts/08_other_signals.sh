@@ -13,6 +13,7 @@
 # The cutoff, the users and the targets are those of the new signal, so the runs are a different experiment, not a
 # re-scoring of the like experiment; they were added after the main run and are exploratory.
 
+export DATASET=${DATASET:-kuairand}     # KuaiRand folders in 00_config.sh
 source "$(dirname "$0")/00_config.sh"
 set -eu
 HERE="$(dirname "$0")"

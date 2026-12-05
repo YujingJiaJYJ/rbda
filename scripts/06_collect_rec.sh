@@ -43,6 +43,21 @@ $PYTHON "$PROJECT/python/evaluate.py" --dataset "$DATASET" --out "$DIR" --metric
   --users "$TMP/users.tsv" --cutoff "$TMP/cutoff.tsv" --popularity "$TMP/popularity.tsv" \
   --counters "$TMP/counters.tsv" ${BUSINESS[@]+"${BUSINESS[@]}"} --recent-days "${RECENT_DAYS:-30}" \
   --k 20 --boot 1000 --seed 42
+
+# MovieLens only: titles and the assigned genre (group of step 6, column "genres") in top_items.csv (python/movielens_genres.py).
+# MOVIES=<movies.csv> here, or the one recorded by scripts/05_recommend.sh.
+if [ "$DATASET" = "movielens" ]; then
+  MOVIES=${MOVIES:-$(hdfs dfs -cat "$REC/movielens_meta.txt" 2>/dev/null | awk -F= '$1 == "movies" {print $2}')}
+  if [ -n "$MOVIES" ] && [ -f "$MOVIES" ]; then
+    GROUPS_OPT=()
+    if hdfs dfs -cat "$REC/groups/part-*" > "$TMP/groups.tsv" 2>/dev/null && [ -s "$TMP/groups.tsv" ]; then
+      GROUPS_OPT=(--groups "$TMP/groups.tsv")
+    fi
+    $PYTHON "$PROJECT/python/movielens_genres.py" names "$MOVIES" "$DIR/top_items.csv" ${GROUPS_OPT[@]+"${GROUPS_OPT[@]}"}
+  else
+    echo "== top_items.csv: no titles (pass MOVIES=<movies.csv> to add them)"
+  fi
+fi
 rm -rf "$TMP"
 
 echo
