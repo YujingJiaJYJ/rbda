@@ -5,7 +5,7 @@
 #   bash scripts/04_prepare_movielens.sh
 #
 # The MovieLens cleaning job wrote the ratings with the time as a UTC date and a header line. The shared code reads
-# "user <TAB> item <TAB> integer epoch seconds", so this map-only MapReduce job (java/src/movielens/ToEpoch.java)
+# "user <TAB> item <TAB> integer epoch seconds", so this map-only MapReduce job (java/src/ToEpoch.java)
 # converts each line, drops the extra columns, and skips (and counts) the header and any unreadable line.
 #
 # Settings (environment variables, defaults in brackets):
