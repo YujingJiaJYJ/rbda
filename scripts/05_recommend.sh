@@ -52,9 +52,7 @@ echo "== tips: ${TIPS:-off}   check-ins: ${CHECKINS:-off}"
 # not make every other dataset rerun; the core list gives the same stamp as the original team code.
 CORE_PY="evaluate join_map join_reduce reclib recommend_map recommend_reduce render_sql"
 PYSRC=(); for f in $CORE_PY; do PYSRC+=("$PROJECT/python/$f.py"); done
-CORE_JAVA="CutoffJob PopularityJob RecUtil SimilarityJob UserJob"   # ToEpoch.java (MovieLens cleaning) is left out
-JSRC=(); for f in $CORE_JAVA; do JSRC+=("$PROJECT/java/src/rec/$f.java"); done
-CODE_MD5=$(cat "${JSRC[@]}" "${PYSRC[@]}" "$PROJECT"/trino/*.sql | md5sum | cut -c1-32)
+CODE_MD5=$(cat "$PROJECT"/java/src/rec/*.java "${PYSRC[@]}" "$PROJECT"/trino/*.sql | md5sum | cut -c1-32)
 SETTINGS="$(echo $COMMON) input=$INPUT tips=$TIPS checkins=$CHECKINS groups=${ITEM_GROUPS:-auto} code=$CODE_MD5"
 OLD=$(hdfs dfs -cat "$REC/settings.txt" 2>/dev/null || true)
 if [ -n "$OLD" ] && [ "$OLD" != "$SETTINGS" ] && [ "${REPLACE:-0}" != "1" ]; then
