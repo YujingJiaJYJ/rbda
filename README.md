@@ -71,3 +71,4 @@ bash scripts/run_kuairand.sh 2>&1 | tee run_kuairand.log
 The six CSV files are written to `results/rec_<DATASET>/`: `metrics`, `improvement`, `switchover`, `segments`,
 `dataset_stats` and `top_items`. They have the same columns for every dataset, so they can be stacked in Tableau.
 
+**The github link: https://github.com/YujingJiaJYJ/rbda**
