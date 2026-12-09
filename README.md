@@ -16,7 +16,7 @@ recommender and the evaluation. The other members' additions are kept in separat
 
 ```
 java/src/rec/   MapReduce jobs: cutoff, users, popularity, item-item similarity (shared core)
-java/src/ToEpoch.java  MovieLens cleaning: UTC date -> epoch seconds
+java/src/rec/ToEpoch.java  MovieLens cleaning: UTC date -> epoch seconds (not part of the code stamp)
 trino/          Trino SQL: eligible users (shared core)
 python/         Hadoop Streaming recommender and evaluation (shared core, 7 files)
                 + dataset helpers: movielens_genres.py (MovieLens); to_tsv.py, signal_*.py, significance.py,
